@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Habit Builder + Streak Tracker
 
 A modern full-stack habit tracking app built with:
@@ -52,3 +53,7 @@ MONGODB_URI=mongodb://127.0.0.1:27017/habit-builder
 JWT_SECRET=replace-with-a-long-random-string
 NODE_ENV=development
 ```
+=======
+# Habit-builder
+second project
+>>>>>>> d9b42aba433725f40b44aa2b80f5c6e275d45a17
