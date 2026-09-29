@@ -40,6 +40,7 @@ async function api(url, options = {}) {
 function AuthView({ onAuthenticated, pushToast }) {
   const [mode, setMode] = useState("login");
   const [busy, setBusy] = useState(false);
+  const [resetToken, setResetToken] = useState(() => new URLSearchParams(window.location.search).get("resetToken") || "");
 
   async function submit(event) {
     event.preventDefault();
@@ -47,13 +48,28 @@ function AuthView({ onAuthenticated, pushToast }) {
 
     try {
       const formData = new FormData(event.currentTarget);
-      const payload = await api(`/api/auth/${mode}`, {
+      const endpoint = mode === "forgot" ? "forgot-password" : mode === "reset" ? "reset-password" : mode;
+      const payload = await api(`/api/auth/${endpoint}`, {
         method: "POST",
         body: JSON.stringify(Object.fromEntries(formData.entries()))
       });
 
-      onAuthenticated(payload.user);
-      pushToast(mode === "login" ? "Logged in successfully." : "Account created successfully.");
+      if (mode === "login" || mode === "signup") {
+        onAuthenticated(payload.user);
+        pushToast(mode === "login" ? "Logged in successfully." : "Account created successfully.");
+      } else if (mode === "forgot") {
+        if (payload.resetToken) {
+          setResetToken(payload.resetToken);
+          setMode("reset");
+          pushToast("Reset link ready. Choose a new password.");
+        } else {
+          pushToast(payload.message);
+        }
+      } else {
+        setResetToken("");
+        setMode("login");
+        pushToast(payload.message);
+      }
     } catch (error) {
       pushToast(getErrorMessage(error));
     } finally {
@@ -97,19 +113,19 @@ function AuthView({ onAuthenticated, pushToast }) {
       </div>
 
       <div className="auth-card panel">
-        <div className="tab-switch" aria-label="Authentication mode">
+        {(mode === "login" || mode === "signup") && <div className="tab-switch" aria-label="Authentication mode">
           <button className={mode === "login" ? "active" : ""} type="button" onClick={() => setMode("login")}>
             Login
           </button>
           <button className={mode === "signup" ? "active" : ""} type="button" onClick={() => setMode("signup")}>
             Sign Up
           </button>
-        </div>
+        </div>}
 
         <form className="auth-form" onSubmit={submit}>
-          <h2>{mode === "login" ? "Welcome back" : "Create your account"}</h2>
+          <h2>{mode === "login" ? "Welcome back" : mode === "signup" ? "Create your account" : mode === "forgot" ? "Recover your account" : "Set a new password"}</h2>
           <p className="muted">
-            {mode === "login" ? "Pick up your streak where you left it." : "Start a dashboard around your routines."}
+            {mode === "login" ? "Pick up your streak where you left it." : mode === "signup" ? "Start a dashboard around your routines." : mode === "forgot" ? "Enter your email and we will send a reset link." : "Choose a fresh password for your account."}
           </p>
 
           {mode === "signup" && (
@@ -118,17 +134,23 @@ function AuthView({ onAuthenticated, pushToast }) {
               <input name="name" type="text" placeholder="Your name" required />
             </label>
           )}
-          <label>
+          {mode !== "reset" && <label>
             <span>Email</span>
             <input name="email" type="email" placeholder="you@example.com" required />
-          </label>
-          <label>
+          </label>}
+          {mode === "reset" && <label>
+            <span>Reset token</span>
+            <input name="token" type="text" value={resetToken} onChange={(event) => setResetToken(event.target.value)} required />
+          </label>}
+          {mode !== "forgot" && <label>
             <span>Password</span>
             <input name="password" type="password" placeholder="Minimum 6 characters" required />
-          </label>
+          </label>}
           <button className="primary-button" type="submit" disabled={busy}>
-            {busy ? "Working..." : mode === "login" ? "Login" : "Create Account"}
+            {busy ? "Working..." : mode === "login" ? "Login" : mode === "signup" ? "Create Account" : mode === "forgot" ? "Send Reset Link" : "Reset Password"}
           </button>
+          {mode === "login" && <button className="text-button" type="button" onClick={() => setMode("forgot")}>Forgot password?</button>}
+          {(mode === "forgot" || mode === "reset") && <button className="text-button" type="button" onClick={() => setMode("login")}>Back to login</button>}
         </form>
       </div>
     </section>

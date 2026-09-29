@@ -5,9 +5,7 @@ const cookieParser = require("cookie-parser");
 const dotenv = require("dotenv");
 
 require("dotenv").config();
-dotenv.config();
 
-const MONGODB_URI = process.env.MONGODB_URI;
 const authRoutes = require("./src/routes/auth"); 
 const habitRoutes = require("./src/routes/habits");
 const dashboardRoutes = require("./src/routes/dashboard");
@@ -32,18 +30,14 @@ app.use("/api/habits", habitRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/preferences", preferenceRoutes);
 
-app.use(express.static(path.join(__dirname, "client", "dist")));
-
-app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname, "client", "dist", "index.html"));
-});
-
 app.use("/api", (_req, res) => {
   res.status(404).json({ message: "API route not found." });
 });
 
-app.get("/{*path}", (_req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+app.use(express.static(path.join(__dirname, "client", "dist")));
+
+app.use((req, res) => {
+    res.sendFile(path.join(__dirname, "client", "dist", "index.html"));
 });
 
 app.use((err, _req, res, _next) => {
@@ -52,10 +46,6 @@ app.use((err, _req, res, _next) => {
     message: err.message || "Something went wrong."
   });
 });
-
-mongoose.connect(MONGODB_URI)
-    .then(() => console.log("MongoDB connected"))
-    .catch(err => console.log(err));
 
 async function startServer() {
   try {

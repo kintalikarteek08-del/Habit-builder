@@ -46,6 +46,14 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true
     },
+    resetPasswordTokenHash: {
+      type: String,
+      select: false
+    },
+    resetPasswordExpiresAt: {
+      type: Date,
+      select: false
+    },
     preferences: {
       type: preferenceSchema,
       default: () => ({})

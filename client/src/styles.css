@@ -339,7 +339,8 @@ body[data-theme="dark"] .meta-row span {
 .secondary-button,
 .ghost-button,
 .icon-button,
-.chip-button {
+.chip-button,
+.text-button {
   min-height: 42px;
   border-radius: var(--radius);
   font-weight: 800;
@@ -392,6 +393,15 @@ textarea {
   background: linear-gradient(135deg, #ff9638, #ffb85f);
   color: #17231d;
   box-shadow: 0 14px 30px rgba(255, 152, 56, 0.25);
+}
+
+.text-button {
+  justify-self: center;
+  min-height: auto;
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--secondary);
+  font-size: 0.9rem;
 }
 
 .secondary-button {
