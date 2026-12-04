@@ -34,10 +34,9 @@ app.use("/api", (_req, res) => {
   res.status(404).json({ message: "API route not found." });
 });
 
-app.use(express.static(path.join(__dirname, "client", "dist")));
-
+// Serve React frontend from the public folder
 app.use((req, res) => {
-    res.sendFile(path.join(__dirname, "client", "dist", "index.html"));
+    res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
 app.use((err, _req, res, _next) => {
@@ -61,3 +60,4 @@ async function startServer() {
 }
 
 startServer();
+
